@@ -1,0 +1,293 @@
+---
+/**
+ * Hero — reconstruido desde el Figma (nodos 82:49, 175:447, 34:3,
+ * 38:168 y el gráfico 1295:1833).
+ *
+ * Medidas del archivo, lienzo 1440 × 596 (banda y=100..696):
+ *   banda        #F4F1EF
+ *   h1           x=110  y=308  574 × 158
+ *   subcopy      x=110  y=479  475 × 134
+ *   CTA          x=110  y=656  195 × 59
+ *   gráfico      x=750  y=257  580 × 438
+ *   kicker       y=715  498 × 36
+ *
+ * El gráfico es el heptágono de valores: siete vértices etiquetados
+ * (Purpose, Confidence, Control, Growth, Freedom, Fulfilment,
+ * Passion) con las formas superpuestas y el recorte fotográfico
+ * encima. "Confidence" va en Bold y azul tinta; el resto en Book
+ * gris — es la única palabra que el diseño destaca, y coincide con
+ * "Collective Confidence" de la banda de datos.
+ */
+import Picture from '@components/Picture.astro';
+import { hero } from '@/data/site';
+
+/** Vértices del heptágono, en el orden en que aparecen en el Figma. */
+const vertices = [
+  { label: 'Purpose', pos: 'purpose' },
+  { label: 'Confidence', pos: 'confidence', strong: true },
+  { label: 'Control', pos: 'control' },
+  { label: 'Growth', pos: 'growth' },
+  { label: 'Freedom', pos: 'freedom' },
+  { label: 'Fulfilment', pos: 'fulfilment' },
+  { label: 'Passion', pos: 'passion' },
+];
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="hero__inner">
+    <div class="hero__content">
+      <h1 class="hero__title" id="hero-heading" data-animate="fade-up">
+        {hero.headlineDisplay}
+      </h1>
+
+      <p class="hero__sub" data-animate="fade-up" data-delay="0.08">
+        {hero.subcopy}
+      </p>
+
+      {/* El CTA sobresale por debajo del bloque arena: en el archivo
+          va de y=656 a 715 y la banda acaba en 696, así que ~19px
+          del botón quedan ya sobre la sección blanca. */}
+      <div class="hero__ctawrap" data-animate="fade-up" data-delay="0.16">
+        <a href={hero.cta.href} class="cta cta--green" data-magnetic="0.3">
+          {hero.cta.label}
+        </a>
+      </div>
+    </div>
+
+    <div class="hero__figure" data-animate="reveal" data-delay="0.14">
+      <div class="hero__chart">
+        {/* Parallax muy sutil y en sentidos opuestos entre las dos
+            capas: es lo que da la sensación de profundidad detrás
+            de la persona, que se queda quieta. */}
+        <img class="hero__heptagon" src="/img/hero-heptagon.svg" alt="" width="580" height="438" aria-hidden="true" data-parallax="0.05" />
+        <img class="hero__shapes" src="/img/hero-shapes.svg" alt="" width="580" height="438" aria-hidden="true" data-parallax="-0.08" />
+        {/* El export original pesaba 3.2 MB a 2000px. Reescalado a 2x
+            del tamaño de render y servido en WebP (149 KB): es la
+            imagen del LCP, no puede costar megas. */}
+        {/* El <picture> va envuelto en un div propio del Hero a
+            propósito. Astro acota los estilos añadiendo un atributo
+            data-astro-cid-* a los elementos del componente, y
+            Picture.astro no tiene estilos propios, así que su raíz
+            NO recibe ese atributo: una regla `.hero__person {…}`
+            escrita aquí se compila como
+            `.hero__person[data-astro-cid-…]` y no casa con nada.
+            El div sí lo lleva, y el <picture> lo rellena. */}
+        <div class="hero__person">
+          <Picture
+            src="/img/hero-person.png"
+            alt="A creative agency owner standing with open arms at the centre of the seven values the programme builds"
+            width={1160}
+            height={1086}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+
+        {
+          vertices.map((v) => (
+            <span class:list={['hero__vertex', `hero__vertex--${v.pos}`, v.strong && 'is-strong']}>
+              {v.label}
+            </span>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Sin relleno inferior: el borde de la banda arena es justo la
+     línea que el botón tiene que cruzar. En el archivo el gráfico
+     acaba en y=695 y la banda en 696, así que ambos terminan a la
+     vez y solo el CTA sobresale. */
+  .hero {
+    position: relative;
+    background-color: var(--brand-sand);
+    color: var(--brand-ink);
+    padding-block: clamp(2.5rem, 5vw, 4.25rem) 0;
+  }
+
+  /* `stretch` para que ambas columnas midan lo mismo de alto; cada
+     una decide dentro dónde apoya su contenido. Con `end` no
+     funcionaba: al fijar `block-size:100%` en la columna de texto,
+     el alineado de la rejilla queda anulado. */
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 574fr) minmax(0, 580fr);
+    align-items: stretch;
+    gap: clamp(2rem, 5vw, 4.75rem);
+    inline-size: min(100% - 2rem, 1220px);
+    margin-inline: auto;
+  }
+
+  .hero__content { grid-column: 1; grid-row: 1; }
+  .hero__figure  { grid-column: 2; grid-row: 1; }
+
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: clamp(1.25rem, 2vw, 1.75rem);
+    /* Al fondo de la columna: el CTA es el último hijo, así que su
+       base queda en el borde inferior de la banda. `center` dejaba
+       el bloque a media altura y el botón nunca llegaba al límite. */
+    justify-content: flex-end;
+  }
+
+  /* Los 19px que el botón invade la sección siguiente. z-index
+     para que quede por encima del fondo blanco de abajo. */
+  .hero__ctawrap {
+    position: relative;
+    z-index: 2;
+    margin-block-end: -19px;
+  }
+
+  /* 158px de alto para dos líneas en 574 de ancho ⇒ ~64/72.
+     Se traduce a una escala fluida con el mismo tope. */
+  .hero__title {
+    font-size: clamp(2.5rem, 4.4vw, 4rem);
+    font-weight: 700;
+    line-height: 1.13;
+    letter-spacing: -0.02em;
+    color: var(--brand-ink);
+    max-inline-size: 14ch;
+  }
+
+  .hero__sub {
+    font-size: clamp(1rem, 1.15vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--brand-slate);
+    max-inline-size: 30rem;
+  }
+
+  /* ---------- GRÁFICO ---------- */
+
+  /* El gráfico también apoya su base en el borde de la banda: en el
+     archivo acaba en y=695 y la banda en 696. */
+  .hero__figure {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .hero__chart {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 580px;
+    margin-inline: auto;
+    aspect-ratio: 580 / 438;
+  }
+
+  .hero__heptagon,
+  .hero__shapes,
+  .hero__person {
+    position: absolute;
+    max-inline-size: none;
+  }
+
+  /* Insets exactos del Figma, en porcentaje sobre el contenedor */
+  .hero__heptagon {
+    inset: 7.31% 12.85% 0.02% 15.18%;
+    inline-size: 71.97%;
+    block-size: 92.67%;
+  }
+
+  .hero__shapes {
+    inset: 7.08% 12.7% 0 15.18%;
+    inline-size: 72.12%;
+    block-size: 92.92%;
+  }
+
+  /* Caja exacta del nodo 1295:1565 del archivo: 388 × 365 sobre el
+     lienzo de 580 × 438, apoyada en la base. Sin escalados extra —
+     medí el resultado contra el render del Figma y coincide. */
+  .hero__person {
+    inset: 16.67% 15.29% 0 17.77%;
+    inline-size: 66.94%;
+    block-size: 83.33%;
+  }
+
+  .hero__person :global(picture) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* `cover` es lo que usa el archivo (object-cover en el nodo
+     1295:1565). Con la proporción de la caja (388/365 = 1.063) y la
+     del recorte exportado (1160/1086 = 1.068) la diferencia es de un
+     píxel, pero conviene que el modo sea el mismo por si el asset
+     se vuelve a exportar con otro encuadre.
+     El object-position va en la hoja de estilos, no en el atributo
+     `focus` del componente: un style inline ganaría a esta regla. */
+  .hero__person :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  /* ---------- ETIQUETAS DE LOS VÉRTICES ----------
+     Posicionadas con los mismos insets que el archivo. */
+  .hero__vertex {
+    position: absolute;
+    font-size: 1rem;
+    line-height: 1.2;
+    color: var(--brand-slate);
+    white-space: nowrap;
+  }
+
+  .hero__vertex.is-strong {
+    font-weight: 700;
+    color: var(--brand-ink);
+  }
+
+  .hero__vertex--purpose    { inset-block-start: 0;      inset-inline-start: 44.1%; }
+  .hero__vertex--confidence { inset-block-start: 23.74%; inset-inline-start: 83.61%; }
+  .hero__vertex--control    { inset-block-start: 64.03%; inset-inline-start: 88.95%; }
+  .hero__vertex--growth     { inset-block-start: 91.88%; inset-inline-start: 79.21%; }
+  .hero__vertex--freedom    { inset-block-start: 90.87%; inset-inline-start: 3.56%; }
+  .hero__vertex--fulfilment { inset-block-start: 63.54%; inset-inline-start: 0; }
+  .hero__vertex--passion    { inset-block-start: 23.41%; inset-inline-start: 7.08%; }
+
+  @media (width < 62rem) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+      gap: clamp(2rem, 6vw, 3rem);
+    }
+
+    .hero__content { grid-column: 1; grid-row: 1; }
+    .hero__figure  { grid-column: 1; grid-row: 2; }
+
+    .hero__content {
+      align-items: center;
+      text-align: center;
+      justify-content: flex-start;
+    }
+
+    .hero__figure {
+      display: block;
+    }
+
+    /* En una columna el botón ya no está en el borde de la sección,
+       así que el saliente sobra y hay que devolver el aire de
+       abajo que se le quitó a la banda. */
+    .hero__ctawrap {
+      margin-block-end: 0;
+    }
+
+    .hero {
+      padding-block-end: clamp(2.5rem, 6vw, 3.5rem);
+    }
+
+    .hero__title {
+      max-inline-size: 18ch;
+    }
+  }
+
+  @media (width < 34rem) {
+    .hero__vertex {
+      font-size: 0.75rem;
+    }
+  }
+</style>

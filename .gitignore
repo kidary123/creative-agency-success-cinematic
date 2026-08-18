@@ -1,0 +1,43 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+.env.local
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# local deploy helpers (not part of the deliverable)
+deploy.ps1
+DEPLOY-ME.bat
+ENTREGA.txt
+deploy-log.txt
+.vercel
+
+.vercel
+.env*
+get-assets.ps1
+GET-ASSETS.bat
+DEV.bat
+login-vercel.ps1
+LOGIN-VERCEL.bat

@@ -1,0 +1,44 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Hero from '@components/Hero.astro';
+import Journey from '@components/Journey.astro';
+import Kicker from '@components/Kicker.astro';
+import FeaturedIn from '@components/FeaturedIn.astro';
+import StatsBand from '@components/StatsBand.astro';
+import ProgramCards from '@components/ProgramCards.astro';
+import Testimonials from '@components/Testimonials.astro';
+import ScaleMethod from '@components/ScaleMethod.astro';
+import Resources from '@components/Resources.astro';
+import PathsToSuccess from '@components/PathsToSuccess.astro';
+---
+
+{/*
+  Orden de secciones tomado de la coordenada Y de cada titular en el
+  Figma, que es el único dato fiable (el lienzo tiene maquetaciones
+  superpuestas, así que los fondos no sirven para ordenar):
+
+    Featured in .......  618
+    Journey ...........  899
+    Ready to find… .... 2031
+    Agency Accelerator  3286
+    Testimonials ...... 3919
+    The Scale Method .. 4505
+    Resources ......... 5598
+    Paths To Success .. 6530
+
+  El kicker ("You scale your agency…") va aparte, en su propia
+  banda blanca entre el hero y el acordeón: es lo único que sube,
+  la fila de logos se queda debajo del acordeón.
+*/}
+<BaseLayout>
+  <Hero />
+  <Kicker />
+  <Journey />
+  <FeaturedIn />
+  <StatsBand />
+  <ProgramCards />
+  <Testimonials />
+  <ScaleMethod />
+  <Resources />
+  <PathsToSuccess />
+</BaseLayout>

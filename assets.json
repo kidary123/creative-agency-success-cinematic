@@ -1,0 +1,253 @@
+{
+  "_comment": "Manifiesto de assets exportados del Figma. Las URLs caducan ~7 días desde su generación. Para regenerarlas, volver a pedirlas por el conector de Figma. Ejecutar get-assets.ps1 para descargarlas a public/img/.",
+  "_figmaFile": "jXvZyzTAejZDdFwKlHIScm",
+  "_generated": "2026-08-17",
+  "assets": [
+    {
+      "file": "logo.svg",
+      "nodeId": "635:2739",
+      "name": "Logo Creative Agency Success — escudo hexagonal",
+      "url": "https://www.figma.com/api/mcp/asset/9934d651-4bc9-408c-86fa-7b489caf6c2d.svg"
+    },
+    {
+      "file": "icon-search.svg",
+      "nodeId": "630:2670",
+      "name": "Icono de búsqueda del header",
+      "url": "https://www.figma.com/api/mcp/asset/2ab2f8bc-11e3-4724-8f84-91302acf3ad2.svg"
+    },
+    {
+      "file": "hero-heptagon.svg",
+      "nodeId": "1295:1544",
+      "name": "Hero — contorno del heptágono",
+      "url": "https://www.figma.com/api/mcp/asset/54b415b7-6b58-414c-912d-41cb2937bc1d.svg"
+    },
+    {
+      "file": "hero-shapes.svg",
+      "nodeId": "1295:1549",
+      "name": "Hero — formas superpuestas verde/púrpura/azul",
+      "url": "https://www.figma.com/api/mcp/asset/dd41a87e-ca54-4e73-b62b-a7e4cd71353e.svg"
+    },
+    {
+      "file": "hero-person.png",
+      "nodeId": "1295:1565",
+      "name": "Hero — recorte fotográfico de la persona",
+      "url": "https://www.figma.com/api/mcp/asset/2b852344-9dca-41f2-8579-a7120336164c.png"
+    },
+    {
+      "file": "stats-media.png",
+      "nodeId": "89:442",
+      "name": "Banda de datos — foto con el botón de play",
+      "url": "https://www.figma.com/api/mcp/asset/13978030-de9c-4ab2-bd5b-afdbd59aac72.png"
+    },
+    {
+      "file": "journey-1.png",
+      "nodeId": "82:206",
+      "name": "Journey — retrato 1",
+      "url": "https://www.figma.com/api/mcp/asset/48626632-1a51-4687-ba29-ee68a251ddd9.png"
+    },
+    {
+      "file": "journey-2.png",
+      "nodeId": "82:208",
+      "name": "Journey — retrato 2",
+      "url": "https://www.figma.com/api/mcp/asset/5c7e508f-6095-4757-ad9d-f3beb7e722c6.png"
+    },
+    {
+      "file": "journey-3.png",
+      "nodeId": "82:210",
+      "name": "Journey — retrato 3",
+      "url": "https://www.figma.com/api/mcp/asset/74c136d8-722d-452b-be9a-c6355d7ae240.png"
+    },
+    {
+      "file": "journey-4.png",
+      "nodeId": "82:212",
+      "name": "Journey — retrato 4",
+      "url": "https://www.figma.com/api/mcp/asset/f326593a-349d-4491-be7a-d9870ca6b96a.png"
+    },
+    {
+      "file": "journey-5.png",
+      "nodeId": "82:214",
+      "name": "Journey — retrato 5",
+      "url": "https://www.figma.com/api/mcp/asset/e1ca1c36-1660-486d-b9c1-2e022490fc2d.png"
+    },
+    {
+      "file": "journey-6.png",
+      "nodeId": "82:216",
+      "name": "Journey — retrato 6",
+      "url": "https://www.figma.com/api/mcp/asset/0bf4693b-5eea-486d-a846-05da51bbb5a9.png"
+    },
+    {
+      "file": "journey-7.png",
+      "nodeId": "82:218",
+      "name": "Journey — retrato 7",
+      "url": "https://www.figma.com/api/mcp/asset/39d4d58c-46f8-49e7-af57-4847d84fb908.png"
+    },
+    {
+      "file": "press-forbes.png",
+      "nodeId": "46:82",
+      "name": "Featured in — Forbes",
+      "url": "https://www.figma.com/api/mcp/asset/9eda3798-6074-4e52-82c4-46dad91e0c8d.png"
+    },
+    {
+      "file": "press-abc.png",
+      "nodeId": "46:81",
+      "name": "Featured in — ABC",
+      "url": "https://www.figma.com/api/mcp/asset/9eb9af8e-cc63-443a-95ec-24c3d5f30803.png"
+    },
+    {
+      "file": "press-entrepreneur.png",
+      "nodeId": "46:78",
+      "name": "Featured in — Entrepreneur",
+      "url": "https://www.figma.com/api/mcp/asset/221f4915-4a4d-4df4-96b9-d2641f76ab63.png"
+    },
+    {
+      "file": "press-nypost.png",
+      "nodeId": "89:447",
+      "name": "Featured in — New York Post",
+      "url": "https://www.figma.com/api/mcp/asset/1bd162cd-8f0d-4aa6-8147-8be0ec060746.png"
+    },
+    {
+      "file": "press-regexseo.png",
+      "nodeId": "46:79",
+      "name": "Featured in — RegexSEO",
+      "url": "https://www.figma.com/api/mcp/asset/2530d0e3-178f-4bae-bfd9-8fee61aadccb.png"
+    },
+    {
+      "file": "press-agencyhighway.png",
+      "nodeId": "46:77",
+      "name": "Featured in — Agency Highway",
+      "url": "https://www.figma.com/api/mcp/asset/b3b8a8f7-3491-4413-8ba1-02fcccb6e91b.png"
+    },
+    {
+      "file": "scale-hexagons.svg",
+      "nodeId": "89:289",
+      "name": "Hexágonos concéntricos del diagrama Scale Method",
+      "url": "https://www.figma.com/api/mcp/asset/329645d0-f4c5-47b0-bda4-f3d68f72159e.svg"
+    },
+    {
+      "file": "scale-shape-1.svg",
+      "nodeId": "89:278",
+      "name": "Contorno hexagonal exterior del diagrama",
+      "url": "https://www.figma.com/api/mcp/asset/9d947c2a-0622-4952-9b71-a2985a6493c1.svg"
+    },
+    {
+      "file": "scale-shape-2.svg",
+      "nodeId": "89:279",
+      "name": "Contorno hexagonal interior del diagrama",
+      "url": "https://www.figma.com/api/mcp/asset/28090d20-74df-49fa-8c47-2f2706992532.svg"
+    },
+    {
+      "file": "scale-shape-3.svg",
+      "nodeId": "89:280",
+      "name": "Poligono azul claro de fondo del diagrama",
+      "url": "https://www.figma.com/api/mcp/asset/6f2b9037-9e17-455b-8f11-e9b25fcf7d78.svg"
+    },
+    {
+      "file": "scale-media.png",
+      "nodeId": "89:281",
+      "name": "Foto del video del Scale Method",
+      "url": "https://www.figma.com/api/mcp/asset/4844c8c2-408a-40ca-b603-1657ae1f133a.png"
+    },
+    {
+      "file": "resource-1.png",
+      "nodeId": "89:331",
+      "name": "Foto tarjeta Facebook Group",
+      "url": "https://www.figma.com/api/mcp/asset/37ccbe85-4505-4cf0-9f9a-591271ac73fc.png"
+    },
+    {
+      "file": "icon-facebook.svg",
+      "nodeId": "195:324",
+      "name": "Icono Facebook Group",
+      "url": "https://www.figma.com/api/mcp/asset/72f80bf0-6562-4ce3-9a93-f5c5de71aa17.svg"
+    },
+    {
+      "file": "icon-books.svg",
+      "nodeId": "195:301",
+      "name": "Icono Books",
+      "url": "https://www.figma.com/api/mcp/asset/cd57e85f-d4d7-4e0f-9655-bcd2631f3d80.svg"
+    },
+    {
+      "file": "icon-trainings.svg",
+      "nodeId": "195:388",
+      "name": "Icono Free Trainings",
+      "url": "https://www.figma.com/api/mcp/asset/14568107-2bb8-4948-b1b6-917b36277fde.svg"
+    },
+    {
+      "file": "icon-podcast.svg",
+      "nodeId": "195:323",
+      "name": "Icono Podcast",
+      "url": "https://www.figma.com/api/mcp/asset/1a247bdc-c72e-4a46-847d-40983f5cfe33.svg"
+    },
+    {
+      "file": "icon-arrow-right.svg",
+      "nodeId": "191:247",
+      "name": "Flecha del enlace Learn More",
+      "url": "https://www.figma.com/api/mcp/asset/25e88fad-ad67-43a6-a8f0-71241efa2a13.svg"
+    },
+    {
+      "file": "paths-photo.png",
+      "nodeId": "233:1878",
+      "name": "Foto de la banda Paths To Success",
+      "url": "https://www.figma.com/api/mcp/asset/62f34afd-a171-40a8-88fc-538148fc25be.png"
+    },
+    {
+      "file": "paths-mask.svg",
+      "nodeId": "233:1877",
+      "name": "Mascara hexagonal de la foto Paths To Success",
+      "url": "https://www.figma.com/api/mcp/asset/2d7ceec5-1c0b-4015-bc00-787949b84b04.svg"
+    },
+    {
+      "file": "paths-outline.svg",
+      "nodeId": "233:1876",
+      "name": "Contorno verde de la banda Paths To Success",
+      "url": "https://www.figma.com/api/mcp/asset/80c3da62-04ea-4232-a3c5-f0594ea3845e.svg"
+    },
+    {
+      "file": "prog-accel-stripes.svg",
+      "nodeId": "85:783",
+      "name": "Forma rayada blanca de Agency Accelerator",
+      "url": "https://www.figma.com/api/mcp/asset/e152bc20-53dd-44a6-a5dd-72760e3eab73.svg"
+    },
+    {
+      "file": "prog-accel-outline.svg",
+      "nodeId": "85:816",
+      "name": "Contorno verde de Agency Accelerator",
+      "url": "https://www.figma.com/api/mcp/asset/90fb32fc-12df-4b9c-8f1c-022ca12a60c7.svg"
+    },
+    {
+      "file": "prog-part-solid.svg",
+      "nodeId": "89:211",
+      "name": "Forma solida azul palido de Scale Partnership",
+      "url": "https://www.figma.com/api/mcp/asset/74cfba6f-8497-4c6b-85b1-bc9ed49f6a64.svg"
+    },
+    {
+      "file": "prog-part-outline.svg",
+      "nodeId": "89:212",
+      "name": "Contorno purpura de Scale Partnership",
+      "url": "https://www.figma.com/api/mcp/asset/9ac3ead3-304b-4357-b1f9-02900044b61f.svg"
+    },
+    {
+      "file": "resource-2.png",
+      "nodeId": "189:220",
+      "name": "Foto tarjeta Books",
+      "url": "https://www.figma.com/api/mcp/asset/38c2988e-5372-4409-9f29-59af9194ecb9.png"
+    },
+    {
+      "file": "resource-3.png",
+      "nodeId": "189:229",
+      "name": "Foto tarjeta Free Trainings",
+      "url": "https://www.figma.com/api/mcp/asset/feea9e30-157b-49d7-82dd-eaa267b52125.png"
+    },
+    {
+      "file": "resource-4.png",
+      "nodeId": "189:238",
+      "name": "Foto tarjeta Podcast",
+      "url": "https://www.figma.com/api/mcp/asset/175c5fc5-b54f-4ab0-a79b-0212659a2170.png"
+    },
+    {
+      "file": "logo-light.svg",
+      "nodeId": "154:169",
+      "name": "Logo hexagonal de la marca, version clara (footer)",
+      "url": "https://www.figma.com/api/mcp/asset/7903b6c1-db42-4b21-89e3-fc722086988a.svg"
+    }
+  ]
+}
