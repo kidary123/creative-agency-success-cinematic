@@ -589,6 +589,191 @@ function initVelocitySkew() {
 }
 
 /* ============================================================
+   TIPOGRAFÍA ATADA AL SCROLL
+   ============================================================ */
+
+/**
+ * Parte el texto en caracteres sueltos, conservando los espacios
+ * como nodos de texto normales.
+ *
+ * Los `<span>` se dejan EN LÍNEA a propósito, sin `inline-block`.
+ * Dos motivos:
+ *   - El corte de línea del navegador sigue las reglas del texto
+ *     (UAX #14), y el borde de un elemento en línea no crea una
+ *     oportunidad de corte por sí solo. Con los espacios fuera de
+ *     los spans, el párrafo sigue rompiendo exactamente por donde
+ *     rompía antes.
+ *   - `inline-block` habría permitido cortar entre dos letras
+ *     cualesquiera, partiendo palabras por la mitad.
+ * Por eso este efecto anima SOLO opacidad: cualquier transform
+ * necesitaría `inline-block` y se llevaría por delante la
+ * maquetación del texto.
+ */
+function splitIntoChars(el: HTMLElement): HTMLElement[] | null {
+  if (el.children.length > 0 && !el.dataset.charsDone) return null;
+
+  if (!el.dataset.originalText) {
+    const text = el.textContent ?? '';
+    if (!text.trim()) return null;
+    el.dataset.originalText = text;
+  }
+
+  const source = el.dataset.originalText;
+  el.textContent = '';
+  const chars: HTMLElement[] = [];
+
+  for (const ch of source) {
+    if (ch === ' ' || ch === '\n' || ch === '\t') {
+      el.appendChild(document.createTextNode(' '));
+      continue;
+    }
+    const span = document.createElement('span');
+    span.className = 'js-char';
+    span.textContent = ch;
+    el.appendChild(span);
+    chars.push(span);
+  }
+
+  el.dataset.charsDone = 'true';
+  return chars.length ? chars : null;
+}
+
+/**
+ * Titular que se ENCIENDE letra a letra conforme bajas: cada
+ * carácter pasa de apagado a pleno según el scroll avanza por su
+ * tramo. No aparece y ya está — el usuario controla el barrido con
+ * la rueda, y si sube, se vuelve a apagar.
+ *
+ * Se reserva a dos titulares, no a todos. El gesto tiene peso y
+ * repetirlo siete veces lo convertiría en un tic; los demás siguen
+ * con el revelado por líneas, que es más rápido de leer.
+ *
+ * El suelo de opacidad es 0.3, no menos. El barrido se aprecia
+ * igual —de 0.3 a 1 hay un salto claro— pero el titular se sigue
+ * LEYENDO en cualquier punto del recorrido. Con 0.15, que es lo
+ * primero que probé, alguien que pare el scroll a media pasada se
+ * queda mirando un texto casi blanco sobre blanco: eso ya no es un
+ * efecto, es un problema de contraste.
+ */
+function initScrubChars() {
+  const targets = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-scrub-chars]'),
+  );
+  if (!targets.length) return;
+
+  const build = (el: HTMLElement) => {
+    const chars = splitIntoChars(el);
+    if (!chars) return;
+
+    gsap.set(el, { opacity: 1 });
+    gsap.fromTo(
+      chars,
+      { opacity: 0.3 },
+      {
+        opacity: 1,
+        ease: 'none',
+        stagger: { each: 0.5, from: 'start' },
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 85%',
+          end: 'top 35%',
+          scrub: true,
+        },
+      },
+    );
+  };
+
+  targets.forEach(build);
+}
+
+/**
+ * Realza palabras concretas dentro de un párrafo.
+ * Uso: data-keywords="Impact,Freedom,Profit"
+ *
+ * No es subrayar por subrayar: "Impact", "Freedom" y "Profit"
+ * aparecen tanto en el copy del hero como en el de Scale Method, y
+ * los siete valores del heptágono son de la misma familia. Marcarlos
+ * hace visible un hilo que el texto ya tenía.
+ *
+ * Cada palabra se tiñe del púrpura de marca y se subraya con un
+ * trazo que se dibuja al cruzar la pantalla. Como el subrayado es un
+ * `::after` escalado en X, no ocupa sitio ni mueve el texto.
+ */
+function initKeywords() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-keywords]');
+
+  targets.forEach((el) => {
+    const words = (el.dataset.keywords ?? '')
+      .split(',')
+      .map((w) => w.trim())
+      .filter(Boolean);
+    if (!words.length) return;
+
+    // Se recorren los nodos de TEXTO, no el innerHTML. Reescribir
+    // innerHTML con un replace destruiría cualquier markup que el
+    // párrafo ya tuviera y volvería a procesar lo ya envuelto.
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const textNodes: Text[] = [];
+    let node: Node | null;
+    while ((node = walker.nextNode())) textNodes.push(node as Text);
+
+    // Se escapa cada palabra por si algún día lleva un carácter con
+    // significado en una expresión regular.
+    const pattern = new RegExp(
+      `(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+      'g',
+    );
+
+    const marks: HTMLElement[] = [];
+
+    textNodes.forEach((textNode) => {
+      const text = textNode.nodeValue ?? '';
+      if (!pattern.test(text)) return;
+      pattern.lastIndex = 0;
+
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      let match: RegExpExecArray | null;
+
+      while ((match = pattern.exec(text))) {
+        if (match.index > last) {
+          frag.appendChild(document.createTextNode(text.slice(last, match.index)));
+        }
+        const mark = document.createElement('span');
+        mark.className = 'js-kw';
+        mark.textContent = match[0];
+        frag.appendChild(mark);
+        marks.push(mark);
+        last = match.index + match[0].length;
+      }
+
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      textNode.parentNode?.replaceChild(frag, textNode);
+    });
+
+    if (!marks.length) return;
+
+    gsap.fromTo(
+      marks,
+      { '--kw': 0 },
+      {
+        '--kw': 1,
+        ease: 'none',
+        stagger: 0.12,
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 82%',
+          end: 'top 45%',
+          scrub: true,
+        },
+      },
+    );
+  });
+}
+
+/* ============================================================
    EFECTOS DE FIRMA POR SECCIÓN
    Cada uno existe porque encaja con lo que ESA sección cuenta,
    no porque tocara ponerle algo.
@@ -886,11 +1071,16 @@ function initFloaters() {
   const targets = document.querySelectorAll<HTMLElement>('[data-floater]');
 
   targets.forEach((el) => {
+    // Cada pieza declara su techo de opacidad: las de contorno
+    // necesitan bastante más que las rellenas para verse, porque
+    // solo pintan un trazo de un píxel.
+    const max = Number.parseFloat(el.dataset.floaterMax ?? '0.1') || 0.1;
+
     gsap.fromTo(
       el,
       { opacity: 0 },
       {
-        opacity: 0.1,
+        opacity: max,
         ease: 'none',
         scrollTrigger: {
           trigger: el,
@@ -963,12 +1153,15 @@ export function initMotion() {
       const { motionOk } = context.conditions as { motionOk: boolean };
 
       const animated = document.querySelectorAll<HTMLElement>('[data-animate]');
-      const lines = document.querySelectorAll<HTMLElement>('[data-reveal-lines]');
+      const lines = document.querySelectorAll<HTMLElement>(
+        '[data-reveal-lines], [data-scrub-chars]',
+      );
 
       if (!motionOk) {
         // Sin movimiento: el contenido simplemente aparece. Los
-        // titulares por líneas se quedan sin partir — el texto ya
-        // está en el HTML, así que no hay nada que restaurar.
+        // titulares no se parten —ni por líneas ni por letras—, así
+        // que el texto se queda tal cual llegó del servidor y no hay
+        // nada que restaurar.
         gsap.set(animated, { opacity: 1, clearProps: 'transform,willChange' });
         gsap.set(lines, { opacity: 1 });
         return;
@@ -977,6 +1170,8 @@ export function initMotion() {
       animated.forEach(animateElement);
 
       initLineReveal();
+      initScrubChars();
+      initKeywords();
       initParallax();
       initDrift();
       initSpin();

@@ -48,10 +48,18 @@ import { pathsToSuccess } from '@/data/site';
     </figure>
 
     <div class="paths__content" data-converge="right">
-      <h2 class="paths__title" id="paths-heading" data-reveal-lines>
+      {/* El segundo y último titular con encendido por letras: es el
+          cierre de la página, el sitio donde conviene que el lector
+          frene. */}
+      <h2 class="paths__title" id="paths-heading" data-scrub-chars>
         {pathsToSuccess.heading}
       </h2>
-      <p class="paths__copy" data-animate="fade-up" data-delay="0.08">
+      <p
+        class="paths__copy"
+        data-animate="fade-up"
+        data-delay="0.08"
+        data-keywords="million-dollar,unlock"
+      >
         {pathsToSuccess.body}
       </p>
       <div data-animate="fade-up" data-delay="0.16">
@@ -64,10 +72,16 @@ import { pathsToSuccess } from '@/data/site';
 </section>
 
 <style>
+  /* El resaltado de palabras clave va en VERDE aquí, no en el
+     púrpura del resto del sitio: el fondo de esta banda ES ese
+     púrpura, así que las palabras marcadas desaparecían contra él.
+     Es el mismo criterio de color cruzado que el archivo aplica al
+     CTA de esta sección, que también es verde por lo mismo. */
   .paths {
     background-color: var(--accent);
     padding-block: clamp(2.5rem, 4.5vw, 3.75rem);
     overflow: hidden;
+    --kw-color: var(--accent-2);
   }
 
   /* 510fr / 612fr son los anchos reales de imagen y columna de

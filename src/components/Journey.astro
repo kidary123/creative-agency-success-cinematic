@@ -37,10 +37,20 @@ const EXPANDIDO = 2.6;
 
 <section class="journey" id="success-stories" aria-labelledby="journey-heading">
   <div class="journey__intro">
-    <h2 class="journey__title" id="journey-heading" data-reveal-lines>
+    {/* Este titular se enciende letra a letra con el scroll en vez
+        de revelarse por líneas: es el que abre el recorrido largo de
+        la página y aguanta bien un gesto con más peso. Los demás
+        siguen con el revelado por líneas — repetir esto siete veces
+        lo convertiría en un tic. */}
+    <h2 class="journey__title" id="journey-heading" data-scrub-chars>
       {journey.headingDisplay}
     </h2>
-    <p class="journey__copy" data-animate="fade-up" data-delay="0.08">
+    <p
+      class="journey__copy"
+      data-animate="fade-up"
+      data-delay="0.08"
+      data-keywords="growth,development,succeed"
+    >
       {journey.body}
     </p>
   </div>

@@ -268,10 +268,51 @@ body {
    está activo. Si JS falla, `.no-js` los deja visibles: el
    contenido nunca queda invisible por un error de script. */
 html:not(.no-js) [data-animate],
-html:not(.no-js) [data-reveal-lines] {
+html:not(.no-js) [data-reveal-lines],
+html:not(.no-js) [data-scrub-chars] {
   opacity: 0;
   will-change: transform, opacity;
 }
+
+/* ---------- PALABRAS CLAVE ----------
+   `--kw` va de 0 a 1 con el scroll (lo mueve `initKeywords`) y de
+   ahí salen las dos cosas que cambian: el color pasa del tono del
+   párrafo al púrpura de marca, y el subrayado se dibuja.
+
+   Se anima una VARIABLE y no las propiedades finales para que el
+   color de reposo lo siga decidiendo el párrafo que las contiene —
+   en el hero heredan gris pizarra y sobre la banda púrpura de Paths
+   heredan blanco, sin escribir una regla por sitio.
+
+   El subrayado es un `::after` escalado en X: no ocupa sitio en la
+   línea, así que marcar palabras no reflowea el párrafo. */
+/* `--kw-color` es el tono del resaltado, y por defecto es el púrpura
+   de marca. Existe como variable porque sobre la banda púrpura de
+   Paths To Success el púrpura ES el fondo: las palabras se volvían
+   invisibles. Allí se cambia a verde, que es el mismo criterio de
+   color cruzado que el diseño ya aplica al CTA de esa banda. */
+.js-kw {
+  position: relative;
+  color: color-mix(in oklab, currentColor, var(--kw-color, var(--accent)) calc(var(--kw, 0) * 100%));
+  font-weight: 500;
+  transition: color var(--dur-fast) var(--ease-out-quart);
+}
+
+.js-kw::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -0.12em;
+  block-size: 1.5px;
+  border-radius: var(--radius-full);
+  background-color: var(--kw-color, var(--accent));
+  transform: scaleX(var(--kw, 0));
+  transform-origin: 0 50%;
+}
+
+/* Sin JS la variable nunca se mueve: `--kw` se queda en 0, el color
+   es el del párrafo y el subrayado mide cero. El texto se lee igual
+   que si el efecto no existiera. */
 
 /* ---------- REVELADO POR LÍNEAS ----------
    `motion.ts` parte el titular en las líneas que realmente dibuja
@@ -304,7 +345,8 @@ html:not(.no-js) [data-depth] {
 
 @media (prefers-reduced-motion: reduce) {
   html:not(.no-js) [data-animate],
-  html:not(.no-js) [data-reveal-lines] {
+  html:not(.no-js) [data-reveal-lines],
+  html:not(.no-js) [data-scrub-chars] {
     opacity: 1;
     will-change: auto;
   }

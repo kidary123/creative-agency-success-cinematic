@@ -42,7 +42,17 @@ const vertices = [
         {hero.headlineDisplay}
       </h1>
 
-      <p class="hero__sub" data-animate="fade-up" data-delay="0.08">
+      {/* "Impact", "Freedom" y "Profit" no se marcan por adornar:
+          las tres vuelven a aparecer en el copy de Scale Method, y
+          son de la misma familia que los siete valores del
+          heptágono que hay al lado. Resaltarlas hace visible un
+          hilo que el texto ya tenía. */}
+      <p
+        class="hero__sub"
+        data-animate="fade-up"
+        data-delay="0.08"
+        data-keywords="Impact,Freedom,Profit"
+      >
         {hero.subcopy}
       </p>
 

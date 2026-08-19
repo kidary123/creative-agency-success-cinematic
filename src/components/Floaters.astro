@@ -23,15 +23,34 @@
  * reparto no cambia con el tamaño de la ventana.
  */
 
-/** Cada pieza: posición, tamaño, giro de salida y color. */
+/**
+ * Cada pieza: posición, tamaño, giro total durante su recorrido,
+ * color, profundidad de parallax, forma y opacidad máxima.
+ *
+ * `kind` decide la máscara:
+ *   solid   — el heptágono relleno del hero
+ *   outline — el hexágono TRAZADO de Scale Method. Como la máscara
+ *             usa el canal alfa y ese SVG solo tiene alfa en el
+ *             trazo, el resultado es un aro fino. Sale gratis y
+ *             rompe la monotonía de tener siete manchas iguales.
+ *
+ * Los giros son deliberadamente desiguales (de 14° a 52°) para que
+ * ninguna pareja de piezas se mueva al mismo ritmo: dos formas
+ * girando igual se leen como un patrón, no como profundidad.
+ */
 const shapes = [
-  { top: '6%',  left: '-4%',  size: 30, spin: -22, tone: 'accent',   depth: 0.22 },
-  { top: '17%', left: '84%',  size: 20, spin: 18,  tone: 'accent-2', depth: -0.3 },
-  { top: '31%', left: '6%',   size: 16, spin: 26,  tone: 'accent-2', depth: 0.34 },
-  { top: '44%', left: '78%',  size: 26, spin: -16, tone: 'accent',   depth: -0.24 },
-  { top: '58%', left: '-6%',  size: 34, spin: 14,  tone: 'accent',   depth: 0.28 },
-  { top: '71%', left: '82%',  size: 18, spin: -28, tone: 'accent-2', depth: -0.36 },
-  { top: '86%', left: '10%',  size: 22, spin: 20,  tone: 'accent-2', depth: 0.26 },
+  { top: '5%',  left: '-5%', size: 30, spin: -24, tone: 'accent',   depth: 0.22,  kind: 'solid',   max: 0.10 },
+  { top: '11%', left: '86%', size: 26, spin: 44,  tone: 'accent-2', depth: -0.3,  kind: 'outline', max: 0.30 },
+  { top: '19%', left: '78%', size: 15, spin: 20,  tone: 'accent-2', depth: -0.18, kind: 'solid',   max: 0.09 },
+  { top: '27%', left: '4%',  size: 20, spin: -38, tone: 'accent',   depth: 0.34,  kind: 'outline', max: 0.26 },
+  { top: '36%', left: '88%', size: 17, spin: 30,  tone: 'accent',   depth: -0.26, kind: 'solid',   max: 0.08 },
+  { top: '45%', left: '-7%', size: 34, spin: -18, tone: 'accent',   depth: 0.28,  kind: 'solid',   max: 0.09 },
+  { top: '53%', left: '80%', size: 24, spin: 52,  tone: 'accent-2', depth: -0.34, kind: 'outline', max: 0.28 },
+  { top: '62%', left: '8%',  size: 16, spin: 26,  tone: 'accent-2', depth: 0.3,   kind: 'solid',   max: 0.10 },
+  { top: '70%', left: '84%', size: 28, spin: -30, tone: 'accent',   depth: -0.22, kind: 'outline', max: 0.24 },
+  { top: '79%', left: '-4%', size: 22, spin: 36,  tone: 'accent-2', depth: 0.26,  kind: 'solid',   max: 0.09 },
+  { top: '88%', left: '82%', size: 19, spin: -14, tone: 'accent-2', depth: -0.28, kind: 'outline', max: 0.32 },
+  { top: '94%', left: '12%', size: 26, spin: 22,  tone: 'accent',   depth: 0.2,   kind: 'solid',   max: 0.08 },
 ];
 ---
 
@@ -39,8 +58,9 @@ const shapes = [
   {
     shapes.map((s) => (
       <span
-        class:list={['floater', `floater--${s.tone}`]}
+        class:list={['floater', `floater--${s.tone}`, `floater--${s.kind}`]}
         data-floater
+        data-floater-max={s.max}
         data-spin={s.spin}
         data-parallax={s.depth}
         style={`--top:${s.top};--left:${s.left};--size:${s.size}rem`}
@@ -72,20 +92,34 @@ const shapes = [
     inline-size: var(--size);
     aspect-ratio: 1;
     display: block;
-    /* El heptágono del archivo, dibujado como máscara para poder
-       teñirlo con los colores de marca en vez de arrastrar dos SVG
+    /* La geometría del archivo, dibujada como máscara para poder
+       teñirla con los colores de marca en vez de arrastrar un SVG
        más por cada tono. */
     background-color: currentColor;
-    mask-image: url('/img/hero-heptagon.svg');
     mask-repeat: no-repeat;
     mask-size: contain;
     mask-position: center;
-    -webkit-mask-image: url('/img/hero-heptagon.svg');
     -webkit-mask-repeat: no-repeat;
     -webkit-mask-size: contain;
     -webkit-mask-position: center;
     opacity: 0;
     will-change: transform, opacity;
+  }
+
+  /* Relleno: el heptágono del hero. */
+  .floater--solid {
+    mask-image: url('/img/hero-heptagon.svg');
+    -webkit-mask-image: url('/img/hero-heptagon.svg');
+  }
+
+  /* Contorno: el hexágono TRAZADO de Scale Method. La máscara usa el
+     canal alfa y ese SVG solo tiene alfa en el trazo, así que sale
+     un aro fino sin necesidad de otro asset. Por eso su opacidad
+     máxima es el triple que la de las piezas rellenas: un trazo de
+     un píxel al 9% sería invisible. */
+  .floater--outline {
+    mask-image: url('/img/scale-shape-1.svg');
+    -webkit-mask-image: url('/img/scale-shape-1.svg');
   }
 
   .floater--accent   { color: var(--accent); }
