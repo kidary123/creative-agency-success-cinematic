@@ -26,14 +26,18 @@ import { resources } from '@/data/site';
 ---
 
 <section class="res" id="resources" aria-labelledby="res-heading">
-  <div class="res__inner">
-    <h2 class="res__title" id="res-heading" data-animate="fade-up">{resources.heading}</h2>
+  <div class="res__inner" data-depth>
+    <h2 class="res__title" id="res-heading" data-reveal-lines>{resources.heading}</h2>
     <p class="res__copy" data-animate="fade-up" data-delay="0.08">{resources.body}</p>
 
     <ul role="list" class="res__grid" data-animate="stagger" data-stagger="0.08">
       {
         resources.items.map((item) => (
           <li class="card">
+            {/* Sin `data-clip` aquí a propósito: el disco púrpura
+                cuelga POR DEBAJO del borde de la foto (inset-block-end
+                negativo), y un clip-path sobre esta caja lo recortaría
+                justo por donde el diseño lo hace asomar. */}
             <div class="card__media">
               <Picture src={item.img} alt={item.alt} width={596} height={420} />
               {/* El disco púrpura vive a caballo del borde de la

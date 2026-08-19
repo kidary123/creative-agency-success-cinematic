@@ -37,7 +37,7 @@ const EXPANDIDO = 2.6;
 
 <section class="journey" id="success-stories" aria-labelledby="journey-heading">
   <div class="journey__intro">
-    <h2 class="journey__title" id="journey-heading" data-animate="fade-up">
+    <h2 class="journey__title" id="journey-heading" data-reveal-lines>
       {journey.headingDisplay}
     </h2>
     <p class="journey__copy" data-animate="fade-up" data-delay="0.08">
@@ -366,10 +366,20 @@ const EXPANDIDO = 2.6;
     margin-block-start: 0.85rem;
   }
 
+  /* `max-inline-size: 100%` no es cosmético: el panel está anclado
+     al slot con `inset-inline: 0`, y en reposo el slot mide ~132px
+     a 1024 de ventana. Un CTA de 128px fijo más los 26px de relleno
+     del panel se salían 21px por la derecha, y como el panel está
+     oculto con `visibility` —que sigue ocupando sitio en el cálculo
+     del scroll— eso le daba scroll horizontal a TODA la página sin
+     que se viera nada fuera de sitio. En el estado expandido, que
+     es el único visible, el slot pasa de 400px y el botón conserva
+     sus 128px exactos del archivo. */
   .slot__cta {
     display: inline-grid;
     place-items: center;
     inline-size: 128px;
+    max-inline-size: 100%;
     min-block-size: 46px;
     margin-block-start: 1.25rem;
     background-color: var(--brand-ink);

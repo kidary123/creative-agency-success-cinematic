@@ -22,7 +22,7 @@ import { pathsToSuccess } from '@/data/site';
 ---
 
 <section class="paths" aria-labelledby="paths-heading">
-  <div class="paths__inner">
+  <div class="paths__inner" data-depth>
     <figure class="paths__figure" data-animate="reveal" data-parallax="0.07">
       {/* La máscara y el contorno son dos capas distintas en el
           archivo: el contorno NO sigue el borde de la foto, está
@@ -40,7 +40,7 @@ import { pathsToSuccess } from '@/data/site';
     </figure>
 
     <div class="paths__content">
-      <h2 class="paths__title" id="paths-heading" data-animate="fade-up">
+      <h2 class="paths__title" id="paths-heading" data-reveal-lines>
         {pathsToSuccess.heading}
       </h2>
       <p class="paths__copy" data-animate="fade-up" data-delay="0.08">

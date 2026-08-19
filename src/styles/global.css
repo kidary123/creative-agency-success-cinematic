@@ -267,14 +267,49 @@ body {
    Los elementos con [data-animate] arrancan ocultos SOLO si JS
    está activo. Si JS falla, `.no-js` los deja visibles: el
    contenido nunca queda invisible por un error de script. */
-html:not(.no-js) [data-animate] {
+html:not(.no-js) [data-animate],
+html:not(.no-js) [data-reveal-lines] {
   opacity: 0;
   will-change: transform, opacity;
 }
 
+/* ---------- REVELADO POR LÍNEAS ----------
+   `motion.ts` parte el titular en las líneas que realmente dibuja
+   el navegador y envuelve cada una en `.js-line`. El recorte es lo
+   que permite que la línea suba "desde detrás" de su propio borde
+   en vez de aparecer flotando.
+
+   El par padding/margin negativo compensa ese recorte: con
+   `overflow:hidden` y un interlineado apretado, las colas de la
+   'g', la 'p' y la 'y' se cortaban por abajo. Se le da aire al
+   cajón y se le resta la misma cantidad al flujo, así que la
+   métrica vertical del titular no cambia ni un píxel. */
+.js-line {
+  display: block;
+  overflow: hidden;
+  padding-block-end: 0.14em;
+  margin-block-end: -0.14em;
+}
+
+.js-line__inner {
+  display: block;
+  will-change: transform;
+}
+
+/* Los contenedores con profundidad de scroll declaran su intención
+   aquí para que el navegador reserve la capa una sola vez. */
+html:not(.no-js) [data-depth] {
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html:not(.no-js) [data-animate] {
+  html:not(.no-js) [data-animate],
+  html:not(.no-js) [data-reveal-lines] {
     opacity: 1;
+    will-change: auto;
+  }
+
+  html:not(.no-js) [data-depth] {
     will-change: auto;
   }
 }

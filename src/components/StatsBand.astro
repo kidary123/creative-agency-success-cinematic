@@ -20,9 +20,9 @@ import { stats } from '@/data/site';
 ---
 
 <section class="stats" id="about" aria-labelledby="stats-heading">
-  <div class="stats__inner">
+  <div class="stats__inner" data-depth>
     <header class="stats__head">
-      <h2 class="stats__title" id="stats-heading" data-animate="fade-up">
+      <h2 class="stats__title" id="stats-heading" data-reveal-lines>
         {stats.eyebrowDisplay}
       </h2>
       <p class="stats__sub" data-animate="fade-up" data-delay="0.06">
@@ -31,7 +31,11 @@ import { stats } from '@/data/site';
     </header>
 
     <div class="stats__body">
-      <figure class="stats__media" data-animate="reveal" data-parallax="0.06">
+      {/* `data-clip` abre la foto desde abajo mientras entra y su
+          contenido va a contra-escala, así el encuadre se asienta
+          en vez de deslizarse. `data-skew` la inclina un punto con
+          la velocidad de la rueda. */}
+      <figure class="stats__media" data-animate="reveal" data-parallax="0.06" data-clip data-skew>
         <Picture src={stats.media.src} alt={stats.media.alt} width={1844} height={984} />
         <button class="stats__play" type="button" data-play>
           <span class="visually-hidden">Play the Creative Agency Success community video</span>

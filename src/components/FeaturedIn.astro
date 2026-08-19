@@ -21,10 +21,13 @@ const logos = [
 ---
 
 <section class="press" aria-labelledby="press-heading">
-  <div class="press__inner">
+  <div class="press__inner" data-depth>
     <h2 class="press__title" id="press-heading">Featured in</h2>
 
-    <ul role="list" class="press__list" data-animate="stagger" data-stagger="0.06">
+    {/* Deriva horizontal mínima ligada al scroll: le da ritmo a una
+        fila que si no queda muerta entre dos bandas grandes. No es
+        un marquee — sin scroll, la fila está quieta. */}
+    <ul role="list" class="press__list" data-animate="stagger" data-stagger="0.06" data-drift="0.022">
       {
         logos.map((logo) => (
           <li class="press__item" style={`--w:${logo.w}px`}>
@@ -43,9 +46,15 @@ const logos = [
     padding-block: clamp(2.5rem, 5vw, 4rem);
   }
 
+  /* `overflow: hidden` es un seguro, no un capricho: la fila lleva
+     una deriva horizontal ligada al scroll (`data-drift`) y sin
+     este recorte esos pocos píxeles de más asomarían por el borde
+     derecho y le darían scroll horizontal a TODA la página — que
+     es como se lee, no como un fallo de esta sección. */
   .press__inner {
     inline-size: min(100% - 2rem, 1241px);
     margin-inline: auto;
+    overflow: hidden;
   }
 
   .press__title {

@@ -34,9 +34,11 @@ const vertices = [
 ---
 
 <section class="hero" aria-labelledby="hero-heading">
-  <div class="hero__inner">
+  <div class="hero__inner" data-depth>
     <div class="hero__content">
-      <h1 class="hero__title" id="hero-heading" data-animate="fade-up">
+      {/* Línea a línea: es el primer texto que ve el visitante y el
+          que marca el tono del resto del scroll. */}
+      <h1 class="hero__title" id="hero-heading" data-reveal-lines>
         {hero.headlineDisplay}
       </h1>
 
@@ -56,11 +58,14 @@ const vertices = [
 
     <div class="hero__figure" data-animate="reveal" data-delay="0.14">
       <div class="hero__chart">
-        {/* Parallax muy sutil y en sentidos opuestos entre las dos
-            capas: es lo que da la sensación de profundidad detrás
-            de la persona, que se queda quieta. */}
-        <img class="hero__heptagon" src="/img/hero-heptagon.svg" alt="" width="580" height="438" aria-hidden="true" data-parallax="0.05" />
-        <img class="hero__shapes" src="/img/hero-shapes.svg" alt="" width="580" height="438" aria-hidden="true" data-parallax="-0.08" />
+        {/* Parallax en sentidos opuestos entre las dos capas, y un
+            giro lento y contrario ligado al scroll. El heptágono es
+            EL motivo geométrico del archivo (se repite en el logo,
+            en Scale Method y en Paths To Success); hacerlo girar
+            despacio mientras bajas convierte el gráfico en algo que
+            respira detrás de la persona, que se queda quieta. */}
+        <img class="hero__heptagon" src="/img/hero-heptagon.svg" alt="" width="580" height="438" aria-hidden="true" data-parallax="0.05" data-spin="7" />
+        <img class="hero__shapes" src="/img/hero-shapes.svg" alt="" width="580" height="438" aria-hidden="true" data-parallax="-0.08" data-spin="-11" />
         {/* El export original pesaba 3.2 MB a 2000px. Reescalado a 2x
             del tamaño de render y servido en WebP (149 KB): es la
             imagen del LCP, no puede costar megas. */}

@@ -1,16 +1,33 @@
 /* ============================================================
    MOTION — capa de animación con GSAP + ScrollTrigger
    ------------------------------------------------------------
-   Filosofía: el HTML declara la intención con atributos
-   (`data-animate="fade-up"`), no con clases de animación.
-   Este archivo es el único que sabe de GSAP.
+   Filosofía: el HTML declara la INTENCIÓN con atributos
+   (`data-animate="fade-up"`), no con clases de animación. Este
+   archivo es el único que sabe de GSAP.
 
-   Uso en cualquier .astro:
-     <h1 data-animate="fade-up">Título</h1>
-     <p  data-animate="fade-up" data-delay="0.1">Texto</p>
-     <div data-animate="stagger">   <!-- anima a sus hijos -->
-       <span>uno</span><span>dos</span>
-     </div>
+   El sistema tiene tres capas, y están pensadas para sumarse sin
+   pisarse:
+
+     1. ENTRADA (una vez)     `data-animate`, `data-reveal-lines`
+        El contenido aparece cuando entra en pantalla. Se dispara
+        una sola vez: repetirlo al subir se siente barato.
+
+     2. CONTINUA (scrub)      `data-parallax`, `data-drift`,
+                              `data-spin`, `data-clip`, `data-depth`
+        Atada al scroll, no a un reloj. Es la que hace que la
+        página se sienta viva MIENTRAS te desplazas, en vez de
+        quedarse quieta entre sección y sección.
+
+     3. REACTIVA              `data-magnetic`, `data-skew`
+        Responde al cursor o a la velocidad del scroll.
+
+   REGLA AL AÑADIR ATRIBUTOS: no pongas dos animaciones de
+   TRANSFORM continuas en el MISMO nodo que ya tiene un `:hover`
+   con transform en CSS. GSAP escribe un transform inline y gana
+   siempre a la hoja de estilos. Por eso el parallax vive en los
+   contenedores (`.scale__stage`, `.paths__figure`) y nunca en las
+   capas que giran al pasar el ratón (`.card__shape`,
+   `.paths__photo`, `.scale__layer--s3`).
    ============================================================ */
 
 import gsap from 'gsap';
@@ -103,6 +120,169 @@ function animateElement(el: HTMLElement) {
   });
 }
 
+/* ============================================================
+   REVELADO TIPOGRÁFICO POR LÍNEAS
+   ============================================================ */
+
+/**
+ * Parte el texto de un elemento en líneas REALES —las que dibuja
+ * el navegador, no las que uno cree que hay— y envuelve cada una
+ * en un `<span>` con `overflow:hidden` para poder revelarla desde
+ * detrás de su propio borde.
+ *
+ * Estrategia: se envuelve cada palabra, se lee su `offsetTop` para
+ * saber qué palabras cayeron en la misma línea, y se reconstruye
+ * el contenido agrupado. Hay que medir DESPUÉS de insertar, porque
+ * dónde rompe cada línea depende del ancho real y de la fuente ya
+ * cargada.
+ *
+ * Devuelve los elementos interiores (los que se mueven) o `null`
+ * si el elemento no es apto.
+ *
+ * LIMITACIÓN DELIBERADA: solo actúa sobre elementos de texto plano.
+ * Si el titular lleva markup dentro (`<strong>`, `<em>`, un enlace)
+ * se devuelve `null` y quien llama recurre a un fade normal —
+ * reconstruir el árbol preservando ese markup es frágil y no vale
+ * lo que cuesta para tres titulares.
+ */
+function splitIntoLines(el: HTMLElement): HTMLElement[] | null {
+  if (el.children.length > 0 && !el.dataset.splitDone) return null;
+
+  // El texto original se guarda la primera vez: los re-splits por
+  // cambio de ancho tienen que partir SIEMPRE del original, no del
+  // resultado de la pasada anterior.
+  if (!el.dataset.originalText) {
+    const text = el.textContent ?? '';
+    if (!text.trim()) return null;
+    el.dataset.originalText = text;
+  }
+
+  const words = el.dataset.originalText.split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+
+  // ---- Pasada 1: una palabra por span, para poder medirlas ----
+  el.textContent = '';
+  const probes: HTMLElement[] = [];
+
+  words.forEach((word, i) => {
+    const span = document.createElement('span');
+    span.textContent = word;
+    el.appendChild(span);
+    probes.push(span);
+    if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+  });
+
+  // ---- Agrupar por posición vertical ----
+  const lines: string[][] = [];
+  let lastTop: number | null = null;
+
+  probes.forEach((probe, i) => {
+    const top = probe.offsetTop;
+    // 2px de tolerancia: subíndices y glifos altos desplazan el
+    // offsetTop un pelo dentro de la MISMA línea.
+    if (lastTop === null || Math.abs(top - lastTop) > 2) {
+      lastTop = top;
+      lines.push([]);
+    }
+    lines[lines.length - 1]!.push(words[i]!);
+  });
+
+  // ---- Pasada 2: reconstruir agrupado por líneas ----
+  el.textContent = '';
+  const inners: HTMLElement[] = [];
+
+  lines.forEach((line) => {
+    const outer = document.createElement('span');
+    outer.className = 'js-line';
+
+    const inner = document.createElement('span');
+    inner.className = 'js-line__inner';
+    inner.textContent = line.join(' ');
+
+    outer.appendChild(inner);
+    el.appendChild(outer);
+    inners.push(inner);
+  });
+
+  el.dataset.splitDone = 'true';
+  return inners;
+}
+
+/**
+ * Titulares que entran línea a línea, cada una subiendo desde
+ * detrás de la anterior. Es el gesto más editorial del sistema y
+ * por eso se reserva a los titulares de sección.
+ *
+ * Se re-parte al cambiar el ancho de ventana (las líneas rompen en
+ * otro sitio). Si el revelado ya se había reproducido, las líneas
+ * nuevas nacen en su posición final: volver a animarlas por
+ * arrastrar la ventana sería un tic, no un efecto.
+ */
+function initLineReveal() {
+  const targets = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-reveal-lines]'),
+  );
+  if (!targets.length) return;
+
+  const played = new WeakSet<HTMLElement>();
+
+  const build = (el: HTMLElement) => {
+    const inners = splitIntoLines(el);
+
+    // Titular con markup dentro: fade normal y a otra cosa.
+    if (!inners) {
+      gsap.set(el, { opacity: 1 });
+      animateElement(el);
+      return;
+    }
+
+    gsap.set(el, { opacity: 1 });
+
+    if (played.has(el)) {
+      gsap.set(inners, { yPercent: 0, opacity: 1 });
+      return;
+    }
+
+    gsap.fromTo(
+      inners,
+      { yPercent: 108, opacity: 0 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        duration: 1.15,
+        ease: EASE,
+        stagger: 0.085,
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        onStart: () => played.add(el),
+        onComplete: () => gsap.set(inners, { clearProps: 'willChange' }),
+      },
+    );
+  };
+
+  targets.forEach(build);
+
+  // El re-split solo tiene sentido cuando cambia el ANCHO: en móvil
+  // el alto del viewport oscila al aparecer y desaparecer la barra
+  // del navegador, y reconstruir el titular en cada uno de esos
+  // eventos es trabajo tirado.
+  let lastWidth = window.innerWidth;
+  let timer: number | undefined;
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      targets.forEach(build);
+      ScrollTrigger.refresh();
+    }, 180);
+  });
+}
+
+/* ============================================================
+   CAPA CONTINUA — atada al scroll
+   ============================================================ */
+
 /** Parallax suave ligado al scroll. Uso: data-parallax="0.15" */
 function initParallax() {
   const targets = document.querySelectorAll<HTMLElement>('[data-parallax]');
@@ -121,6 +301,184 @@ function initParallax() {
     });
   });
 }
+
+/**
+ * Deriva horizontal ligada al scroll. Uso: data-drift="0.04".
+ * Da ritmo editorial a las filas (logos de prensa) sin convertirlas
+ * en un marquee: el desplazamiento lo manda el usuario, no un
+ * temporizador, así que en reposo la fila está quieta.
+ */
+function initDrift() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-drift]');
+
+  targets.forEach((el) => {
+    const strength = Number.parseFloat(el.dataset.drift ?? '0.04') || 0.04;
+    gsap.fromTo(
+      el,
+      { xPercent: -strength * 100 },
+      {
+        xPercent: strength * 100,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: el.parentElement ?? el,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      },
+    );
+  });
+}
+
+/**
+ * Giro lento ligado al scroll. Uso: data-spin="10" (grados totales).
+ * Pensado para la geometría del hero: el heptágono y sus formas son
+ * el motivo del archivo, y hacerlos girar despacio mientras bajas
+ * convierte un gráfico estático en algo que respira.
+ */
+function initSpin() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-spin]');
+
+  targets.forEach((el) => {
+    const degrees = Number.parseFloat(el.dataset.spin ?? '8') || 8;
+    gsap.fromTo(
+      el,
+      { rotation: -degrees / 2 },
+      {
+        rotation: degrees / 2,
+        ease: 'none',
+        transformOrigin: '50% 50%',
+        scrollTrigger: {
+          trigger: el.parentElement ?? el,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      },
+    );
+  });
+}
+
+/**
+ * Revelado por máscara: la imagen se "abre" desde abajo mientras
+ * entra, y su contenido va a contra-escala para que el encuadre se
+ * asiente en vez de deslizarse. Scrubbed, así que el ritmo lo lleva
+ * el usuario con la rueda.
+ *
+ * Uso: data-clip en el contenedor. La imagen interior se busca sola.
+ */
+function initClipReveal() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-clip]');
+
+  targets.forEach((el) => {
+    const media = el.querySelector<HTMLElement>('img, picture') ?? null;
+
+    gsap.fromTo(
+      el,
+      { clipPath: 'inset(18% 0% 0% 0%)' },
+      {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 92%',
+          end: 'top 45%',
+          scrub: true,
+        },
+      },
+    );
+
+    if (!media) return;
+
+    gsap.fromTo(
+      media,
+      { scale: 1.14 },
+      {
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 92%',
+          end: 'top 40%',
+          scrub: true,
+        },
+      },
+    );
+  });
+}
+
+/**
+ * Profundidad entre secciones — la "transición" propiamente dicha.
+ *
+ * Mientras una sección sale por arriba, su CONTENIDO se aleja: baja
+ * de opacidad y encoge un punto. La sección siguiente, que llega con
+ * su propio color de fondo a sangre, parece montarse encima. El
+ * resultado es una pila con perspectiva en vez de una tira de
+ * bloques deslizándose.
+ *
+ * Va en el contenedor interior y NO en el `<section>`: la banda de
+ * color tiene que seguir llegando a los bordes de la pantalla. Si se
+ * escalara la sección entera, asomarían franjas del fondo del body
+ * por los lados y se leería como un fallo, no como profundidad.
+ */
+function initDepth() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-depth]');
+
+  targets.forEach((el) => {
+    const section = el.closest('section') ?? el;
+
+    // ---- ENTRADA: la sección sube a su sitio desde el fondo ----
+    // Scrubbed, no una vez: mientras el usuario baja, SIEMPRE hay
+    // algo moviéndose en pantalla. Es un gesto de contenedor, muy
+    // corto y muy suave; el revelado del contenido de verdad lo
+    // hacen los hijos con `data-animate`, a otra escala.
+    gsap.fromTo(
+      el,
+      { y: 56, scale: 0.985 },
+      {
+        y: 0,
+        scale: 1,
+        ease: 'none',
+        transformOrigin: '50% 100%',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top bottom',
+          end: 'top 55%',
+          scrub: true,
+        },
+      },
+    );
+
+    // ---- SALIDA: se aleja mientras la siguiente se monta encima ----
+    // `immediateRender: false` es obligatorio aquí. Los dos tweens
+    // escriben `y` y `scale` sobre el MISMO nodo, y un `gsap.to`
+    // congela su valor de partida en el momento en que se crea. Sin
+    // esta línea capturaría el y=56 que acaba de dejar el tween de
+    // entrada y la salida arrancaría desde ahí, dando un salto. Con
+    // ella, lee el valor real cuando el trigger se activa de verdad.
+    gsap.to(el, {
+      opacity: 0.25,
+      scale: 0.94,
+      y: -40,
+      ease: 'none',
+      immediateRender: false,
+      transformOrigin: '50% 0%',
+      scrollTrigger: {
+        trigger: section,
+        // Arranca cuando la sección ya lleva medio viewport subiendo,
+        // no en cuanto toca el borde: si empieza antes, el contenido
+        // se apaga mientras todavía se está leyendo.
+        start: 'bottom 75%',
+        end: 'bottom top',
+        scrub: true,
+      },
+    });
+  });
+}
+
+/* ============================================================
+   CAPA REACTIVA — cursor y velocidad
+   ============================================================ */
 
 /**
  * Cuenta de 0 al valor final cuando el elemento entra en pantalla.
@@ -199,6 +557,37 @@ function initMagnetic() {
   });
 }
 
+/**
+ * Inclinación por velocidad de scroll. Cuanto más rápido bajas, más
+ * se inclinan las imágenes marcadas; al soltar, vuelven solas.
+ *
+ * Es el detalle que más "vida" aporta por línea de código, pero se
+ * pasa de rosca con nada: el tope son 4 grados y se aplica a las
+ * piezas de media, nunca al texto (un párrafo torcido no se lee).
+ *
+ * Un solo ScrollTrigger global alimenta a todos los objetivos —
+ * uno por elemento multiplicaría el trabajo en cada frame sin
+ * cambiar el resultado.
+ */
+function initVelocitySkew() {
+  const targets = gsap.utils.toArray<HTMLElement>('[data-skew]');
+  if (!targets.length) return;
+
+  const MAX = 4;
+  const setters = targets.map((el) =>
+    gsap.quickTo(el, 'skewY', { duration: 0.55, ease: 'power3.out' }),
+  );
+
+  ScrollTrigger.create({
+    onUpdate: (self) => {
+      // getVelocity() viene en px/s; /200 lo deja en un rango que se
+      // nota sin marear, y el clamp corta los picos de la rueda.
+      const skew = gsap.utils.clamp(-MAX, MAX, self.getVelocity() / 200);
+      setters.forEach((set) => set(skew));
+    },
+  });
+}
+
 /** Marca la barra de navegación una vez que salimos del hero. */
 function initNavState() {
   const nav = document.querySelector<HTMLElement>('[data-nav]');
@@ -227,17 +616,28 @@ export function initMotion() {
       const { motionOk } = context.conditions as { motionOk: boolean };
 
       const animated = document.querySelectorAll<HTMLElement>('[data-animate]');
+      const lines = document.querySelectorAll<HTMLElement>('[data-reveal-lines]');
 
       if (!motionOk) {
-        // Sin movimiento: el contenido simplemente aparece.
+        // Sin movimiento: el contenido simplemente aparece. Los
+        // titulares por líneas se quedan sin partir — el texto ya
+        // está en el HTML, así que no hay nada que restaurar.
         gsap.set(animated, { opacity: 1, clearProps: 'transform,willChange' });
+        gsap.set(lines, { opacity: 1 });
         return;
       }
 
       animated.forEach(animateElement);
+
+      initLineReveal();
       initParallax();
+      initDrift();
+      initSpin();
+      initClipReveal();
+      initDepth();
       initCounters();
       initMagnetic();
+      initVelocitySkew();
     },
   );
 
