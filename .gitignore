@@ -41,3 +41,6 @@ GET-ASSETS.bat
 DEV.bat
 login-vercel.ps1
 LOGIN-VERCEL.bat
+
+# ayudante local para crear el repo (no es parte del entregable)
+CREAR-REPO.bat
