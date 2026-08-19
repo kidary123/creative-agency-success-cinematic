@@ -30,7 +30,10 @@ import { resources } from '@/data/site';
     <h2 class="res__title" id="res-heading" data-reveal-lines>{resources.heading}</h2>
     <p class="res__copy" data-animate="fade-up" data-delay="0.08">{resources.body}</p>
 
-    <ul role="list" class="res__grid" data-animate="stagger" data-stagger="0.08">
+    {/* Escalera con giro en vez del stagger plano: cuatro cajas
+        idénticas apareciendo a la vez se leen como una plantilla.
+        Así llegan como una baraja que se ordena. */}
+    <ul role="list" class="res__grid" data-stairs="4">
       {
         resources.items.map((item) => (
           <li class="card">
@@ -42,7 +45,7 @@ import { resources } from '@/data/site';
               <Picture src={item.img} alt={item.alt} width={596} height={420} />
               {/* El disco púrpura vive a caballo del borde de la
                   foto; el icono va centrado dentro. */}
-              <span class="card__disc" aria-hidden="true">
+              <span class="card__disc" aria-hidden="true" data-pop>
                 <img src={item.icon} alt="" width="34" height="34" />
               </span>
             </div>
@@ -78,9 +81,13 @@ import { resources } from '@/data/site';
 </section>
 
 <style>
+  /* Las tarjetas entran giradas unos grados y su caja se ensancha
+     mientras dura el giro: recorte en X por el mismo motivo que en
+     las demás secciones con movimiento lateral. */
   .res {
     background-color: var(--brand-sand);
     padding-block: clamp(3rem, 6vw, 5.5rem) clamp(3rem, 6vw, 5rem);
+    overflow-x: clip;
   }
 
   .res__inner {

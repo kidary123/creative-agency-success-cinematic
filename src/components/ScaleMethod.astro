@@ -78,15 +78,23 @@ const dg = {
       data-parallax="0.05"
       style={`--dg-left:${dg.left};--dg-top:${dg.top};--dg-w:${dg.width};--dg-h:${dg.height}`}
     >
-      <div class="scale__diagram">
+      {/* El diagrama se MONTA de dentro hacia fuera al entrar: es un
+          método de seis pasos que se construye por capas, así que
+          verlo aparecer ya hecho desaprovecha lo que la sección
+          cuenta.
+
+          `scale__layer--s3` queda FUERA del ensamblaje a propósito:
+          su hover del archivo lo gira 1.74° con `transform`, y GSAP
+          dejaría un transform inline que se lo comería. */}
+      <div class="scale__diagram" data-assemble>
         {/* Cuatro capas exportadas del archivo, apiladas en el mismo
             orden que en Figma. Los insets son los del componente. */}
-        <img class="scale__layer scale__layer--base" src="/img/scale-hexagons.svg" alt="" aria-hidden="true" />
-        <img class="scale__layer scale__layer--s1" src="/img/scale-shape-1.svg" alt="" aria-hidden="true" />
-        <img class="scale__layer scale__layer--s2" src="/img/scale-shape-2.svg" alt="" aria-hidden="true" />
+        <img class="scale__layer scale__layer--base" src="/img/scale-hexagons.svg" alt="" aria-hidden="true" data-assemble-item />
+        <img class="scale__layer scale__layer--s1" src="/img/scale-shape-1.svg" alt="" aria-hidden="true" data-assemble-item />
+        <img class="scale__layer scale__layer--s2" src="/img/scale-shape-2.svg" alt="" aria-hidden="true" data-assemble-item />
         <img class="scale__layer scale__layer--s3" src="/img/scale-shape-3.svg" alt="" aria-hidden="true" />
 
-        <figure class="scale__media">
+        <figure class="scale__media" data-assemble-item>
           <Picture
             src="/img/scale-media.png"
             alt={scaleMethod.media.alt}
@@ -115,7 +123,7 @@ const dg = {
       {/* Los seis pilares son una lista de verdad: para un lector de
           pantalla es "seis pasos", no seis textos sueltos flotando
           alrededor de una imagen. */}
-      <ol role="list" class="scale__pillars">
+      <ol role="list" class="scale__pillars" data-radiate="0.2">
         {
           etiquetas.map((p) => (
             <li
@@ -132,9 +140,13 @@ const dg = {
 </section>
 
 <style>
+  /* Los seis pilares se dispersan hacia fuera al salir la sección:
+     recorte en X para que eso no le dé scroll horizontal a la
+     página. `clip` deja el eje Y intacto. */
   .scale {
     background-color: var(--surface);
     padding-block: clamp(3rem, 6vw, 5.5rem) clamp(2rem, 4vw, 3.5rem);
+    overflow-x: clip;
   }
 
   .scale__inner {

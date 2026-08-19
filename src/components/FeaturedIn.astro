@@ -30,7 +30,7 @@ const logos = [
     <ul role="list" class="press__list" data-animate="stagger" data-stagger="0.06" data-drift="0.022">
       {
         logos.map((logo) => (
-          <li class="press__item" style={`--w:${logo.w}px`}>
+          <li class="press__item" style={`--w:${logo.w}px`} data-spotlight>
             <img src={logo.src} alt={logo.alt} width={logo.w} height={logo.h} loading="lazy" />
           </li>
         ))
@@ -95,19 +95,22 @@ const logos = [
     place-items: center;
   }
 
+  /* Los logos nacen apagados y `data-spotlight` los enciende de uno
+     en uno según cruzan el centro de la pantalla, apagándolos otra
+     vez al pasar de largo.
+
+     Ese efecto SUSTITUYE al `:hover` que había aquí, no convive con
+     él: GSAP escribe `filter` y `opacity` en línea y le ganan a
+     cualquier regla de la hoja de estilos, así que el hover habría
+     quedado como código muerto que promete algo que ya no pasa. El
+     estado encendido es el mismo que definía el archivo — solo lo
+     dispara el scroll en vez del ratón, y así también se ve en
+     táctil, donde el hover nunca existió. */
   .press__item img {
     inline-size: 100%;
     block-size: auto;
     filter: grayscale(1);
     opacity: 0.72;
-    transition:
-      filter var(--dur-base) var(--ease-out-quart),
-      opacity var(--dur-base) var(--ease-out-quart);
-  }
-
-  .press__item:hover img {
-    filter: grayscale(0);
-    opacity: 1;
   }
 
   /* En móvil seis en fila darían ~45px cada uno: ilegible. Se pasa

@@ -6,6 +6,7 @@ import '@styles/global.css';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
 import Preloader from '@components/Preloader.astro';
+import Floaters from '@components/Floaters.astro';
 import StructuredData from '@components/StructuredData.astro';
 import { site } from '@/data/site';
 
@@ -64,9 +65,14 @@ const socialImage = new URL(image, Astro.site);
 
     <Preloader />
 
+    {/* Hilo de progreso: la única pieza fija en pantalla. Dice
+        cuánto queda sin ocupar sitio ni pedir atención. */}
+    <div class="progress" aria-hidden="true"><span class="progress__bar" data-progress></span></div>
+
     <Header />
 
     <main id="main">
+      <Floaters />
       <slot />
     </main>
 
@@ -85,6 +91,40 @@ const socialImage = new URL(image, Astro.site);
 </html>
 
 <style>
+  /* `main` tiene que ser el contexto de posicionamiento de la capa
+     de formas flotantes, que va en `position: absolute; inset: 0`.
+     Sin esto se anclarían al viewport. */
+  main {
+    position: relative;
+  }
+
+  /* ---------- HILO DE PROGRESO ----------
+     2px arriba del todo. Va por encima de la cabecera pegajosa pero
+     por debajo del preloader, y `scaleX` con origen a la izquierda
+     en vez de `width`: así se anima en la GPU y no provoca reflow
+     en cada frame del scroll. */
+  .progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    block-size: 2px;
+    pointer-events: none;
+  }
+
+  .progress__bar {
+    display: block;
+    block-size: 100%;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    background-image: linear-gradient(90deg, var(--accent), var(--accent-2));
+    will-change: transform;
+  }
+
+  html.no-js .progress {
+    display: none;
+  }
+
   .skip-link {
     position: absolute;
     inset-block-start: var(--space-s);

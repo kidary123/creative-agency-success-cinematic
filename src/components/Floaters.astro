@@ -1,0 +1,113 @@
+---
+/**
+ * Floaters — capa decorativa de geometría que cruza toda la página.
+ *
+ * Son las piezas que "aparecen y desaparecen" mientras haces scroll.
+ * No es ruido añadido: todas son el MISMO heptágono del archivo —el
+ * motivo que ya se repite en el logo, en el hero, en Scale Method y
+ * en Paths To Success— reutilizado a distintas escalas, giros y
+ * opacidades. Leídas juntas, dan la sensación de que el sistema
+ * geométrico de la marca envuelve la página entera en vez de vivir
+ * dentro de tres secciones sueltas.
+ *
+ * Reglas que las mantienen del lado del buen gusto:
+ *   - Opacidad muy baja (6–12%). Son textura, no ilustración.
+ *   - `pointer-events: none` y `aria-hidden`: no estorban al ratón
+ *     ni existen para un lector de pantalla.
+ *   - Pocas y grandes. Muchas piezas pequeñas se leen como confeti.
+ *   - Cada una entra y sale en un tramo distinto del scroll, así que
+ *     nunca están todas a la vez.
+ *
+ * `top` va en % del alto TOTAL del documento, no del viewport: así
+ * cada pieza queda asociada a una zona concreta de la página y el
+ * reparto no cambia con el tamaño de la ventana.
+ */
+
+/** Cada pieza: posición, tamaño, giro de salida y color. */
+const shapes = [
+  { top: '6%',  left: '-4%',  size: 30, spin: -22, tone: 'accent',   depth: 0.22 },
+  { top: '17%', left: '84%',  size: 20, spin: 18,  tone: 'accent-2', depth: -0.3 },
+  { top: '31%', left: '6%',   size: 16, spin: 26,  tone: 'accent-2', depth: 0.34 },
+  { top: '44%', left: '78%',  size: 26, spin: -16, tone: 'accent',   depth: -0.24 },
+  { top: '58%', left: '-6%',  size: 34, spin: 14,  tone: 'accent',   depth: 0.28 },
+  { top: '71%', left: '82%',  size: 18, spin: -28, tone: 'accent-2', depth: -0.36 },
+  { top: '86%', left: '10%',  size: 22, spin: 20,  tone: 'accent-2', depth: 0.26 },
+];
+---
+
+<div class="floaters" aria-hidden="true">
+  {
+    shapes.map((s) => (
+      <span
+        class:list={['floater', `floater--${s.tone}`]}
+        data-floater
+        data-spin={s.spin}
+        data-parallax={s.depth}
+        style={`--top:${s.top};--left:${s.left};--size:${s.size}rem`}
+      />
+    ))
+  }
+</div>
+
+<style>
+  /* `position: absolute` sobre `<main>`, no `fixed`: las piezas
+     pertenecen a un punto del documento y suben con él. Con `fixed`
+     se quedarían clavadas en pantalla y se leerían como una marca de
+     agua del navegador, no como parte de la página. */
+  .floaters {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    /* Por encima del fondo de las bandas (que son estáticas) y de
+       `.journey`, que se eleva a 1 para que su panel no quede debajo
+       de la fila de logos. */
+    z-index: 3;
+  }
+
+  .floater {
+    position: absolute;
+    inset-block-start: var(--top);
+    inset-inline-start: var(--left);
+    inline-size: var(--size);
+    aspect-ratio: 1;
+    display: block;
+    /* El heptágono del archivo, dibujado como máscara para poder
+       teñirlo con los colores de marca en vez de arrastrar dos SVG
+       más por cada tono. */
+    background-color: currentColor;
+    mask-image: url('/img/hero-heptagon.svg');
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    mask-position: center;
+    -webkit-mask-image: url('/img/hero-heptagon.svg');
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    -webkit-mask-position: center;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .floater--accent   { color: var(--accent); }
+  .floater--accent-2 { color: var(--accent-2); }
+
+  /* Sin JS no hay nada que revelarlas, así que se quedan fuera.
+     Son decoración pura: su ausencia no le quita nada al contenido. */
+  html.no-js .floaters {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floaters {
+      display: none;
+    }
+  }
+
+  /* En móvil sobran: la pantalla es estrecha, las piezas caerían
+     encima del texto y el coste de pintarlas no compensa. */
+  @media (width < 48rem) {
+    .floaters {
+      display: none;
+    }
+  }
+</style>

@@ -88,13 +88,22 @@ const vertices = [
           />
         </div>
 
-        {
-          vertices.map((v) => (
-            <span class:list={['hero__vertex', `hero__vertex--${v.pos}`, v.strong && 'is-strong']}>
-              {v.label}
-            </span>
-          ))
-        }
+        {/* Los siete vértices van en su propia caja para poder
+            dispersarlos como grupo: al salir el hero se abren hacia
+            fuera desde el centro del heptágono y al volver se
+            recomponen. La caja es `inset: 0` sobre `.hero__chart`,
+            así que los porcentajes de cada etiqueta siguen
+            resolviendo contra exactamente la misma referencia que
+            antes de envolverlos. */}
+        <div class="hero__vertices" data-radiate="0.26">
+          {
+            vertices.map((v) => (
+              <span class:list={['hero__vertex', `hero__vertex--${v.pos}`, v.strong && 'is-strong']}>
+                {v.label}
+              </span>
+            ))
+          }
+        </div>
       </div>
     </div>
   </div>
@@ -105,11 +114,18 @@ const vertices = [
      línea que el botón tiene que cruzar. En el archivo el gráfico
      acaba en y=695 y la banda en 696, así que ambos terminan a la
      vez y solo el CTA sobresale. */
+  /* `overflow-x: clip` y NO `hidden`: los siete vértices se dispersan
+     hacia fuera al salir la sección y se salían por la derecha, dando
+     scroll horizontal a toda la página. `clip` recorta solo en X y
+     deja el eje Y en `visible`, que aquí es imprescindible — el CTA
+     sobresale 19px por debajo de la banda a propósito, y `hidden`
+     habría forzado el otro eje a `auto` y lo habría cortado. */
   .hero {
     position: relative;
     background-color: var(--brand-sand);
     color: var(--brand-ink);
     padding-block: clamp(2.5rem, 5vw, 4.25rem) 0;
+    overflow-x: clip;
   }
 
   /* `stretch` para que ambas columnas midan lo mismo de alto; cada
@@ -234,6 +250,16 @@ const vertices = [
 
   /* ---------- ETIQUETAS DE LOS VÉRTICES ----------
      Posicionadas con los mismos insets que el archivo. */
+
+  /* Caja transparente que cubre el gráfico entero: existe solo para
+     que las siete etiquetas se puedan dispersar como un grupo. Al ir
+     a `inset: 0` no cambia la referencia de ningún porcentaje. */
+  .hero__vertices {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
   .hero__vertex {
     position: absolute;
     font-size: 1rem;

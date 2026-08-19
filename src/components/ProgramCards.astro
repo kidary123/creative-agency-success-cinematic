@@ -37,14 +37,16 @@ import { programs } from '@/data/site';
 <section class="programs" id="programs" aria-labelledby="programs-heading">
   <h2 class="visually-hidden" id="programs-heading">Our programs</h2>
 
+  {/* Las dos cards son una pareja —"5 a 6 figuras" y "6 a 7"—, así
+      que entran desde bordes opuestos y se encuentran en el centro.
+      El ritmo del encuentro lo lleva el scroll, no un reloj. */}
   <div class="programs__grid" data-depth>
     {
       programs.map((p, i) => (
         <article
           class:list={['card', `card--${p.tone}`]}
           id={p.id}
-          data-animate="fade-up"
-          data-delay={i * 0.1}
+          data-converge={i === 0 ? 'left' : 'right'}
           aria-labelledby={`${p.id}-title`}
         >
           <div class="card__art">
@@ -64,7 +66,7 @@ import { programs } from '@/data/site';
               </span>
             </span>
 
-            <span class="card__badge" data-parallax="0.08">
+            <span class="card__badge" data-parallax="0.08" data-pop>
               <span>{p.badgeTop}</span>
               <span>{p.badgeBottom}</span>
             </span>
@@ -96,9 +98,14 @@ import { programs } from '@/data/site';
 </section>
 
 <style>
+  /* Las dos cards entran desplazadas un 14% hacia sus bordes, así
+     que hay que recortar en X o la página entera coge scroll
+     horizontal. `clip` en vez de `hidden` para no convertir la
+     sección en un contenedor de scroll. */
   .programs {
     background-color: var(--surface);
     padding-block: clamp(3rem, 6vw, 5.5rem);
+    overflow-x: clip;
   }
 
   .programs__grid {

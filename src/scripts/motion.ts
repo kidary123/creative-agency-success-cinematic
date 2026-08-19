@@ -588,6 +588,353 @@ function initVelocitySkew() {
   });
 }
 
+/* ============================================================
+   EFECTOS DE FIRMA POR SECCIÓN
+   Cada uno existe porque encaja con lo que ESA sección cuenta,
+   no porque tocara ponerle algo.
+   ============================================================ */
+
+/**
+ * Dispersión radial: los hijos se abren hacia fuera desde el centro
+ * de su contenedor mientras la sección se va, y vuelven al entrar.
+ *
+ * Se usa en los siete vértices del heptágono del hero y en los seis
+ * pilares de Scale Method. En ambos casos el contenido YA es un
+ * conjunto de etiquetas alrededor de un centro, así que abrirlas
+ * hacia fuera es leer en voz alta lo que la composición dice: son
+ * radios de una misma rueda.
+ *
+ * Cada hijo se mide una vez y guarda su propio vector respecto al
+ * centro; no es un `scale` del contenedor, que movería también la
+ * tipografía.
+ */
+function initRadiate() {
+  const groups = document.querySelectorAll<HTMLElement>('[data-radiate]');
+
+  groups.forEach((group) => {
+    const amount = Number.parseFloat(group.dataset.radiate ?? '0.22') || 0.22;
+    const children = Array.from(group.children) as HTMLElement[];
+    if (!children.length) return;
+
+    const section = group.closest('section') ?? group;
+    const box = group.getBoundingClientRect();
+    const cx = box.width / 2;
+    const cy = box.height / 2;
+
+    children.forEach((child) => {
+      const r = child.getBoundingClientRect();
+      // Vector desde el centro del grupo al centro del hijo.
+      const dx = r.left - box.left + r.width / 2 - cx;
+      const dy = r.top - box.top + r.height / 2 - cy;
+
+      gsap.fromTo(
+        child,
+        { x: -dx * amount * 0.55, y: -dy * amount * 0.55, opacity: 0 },
+        {
+          x: 0,
+          y: 0,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 82%',
+            end: 'top 40%',
+            scrub: true,
+          },
+        },
+      );
+
+      gsap.to(child, {
+        x: dx * amount,
+        y: dy * amount,
+        opacity: 0,
+        ease: 'none',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: section,
+          start: 'bottom 70%',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    });
+  });
+}
+
+/**
+ * Ensamblaje desde el centro: las capas se montan una tras otra
+ * creciendo desde su punto medio.
+ *
+ * Es para el diagrama hexagonal de Scale Method, que en el archivo
+ * son cuatro hexágonos concéntricos. Verlos aparecer de dentro hacia
+ * fuera cuenta exactamente lo que la sección promete —un método que
+ * se construye por capas— en vez de que el dibujo entero aparezca ya
+ * hecho.
+ */
+function initAssemble() {
+  const groups = document.querySelectorAll<HTMLElement>('[data-assemble]');
+
+  groups.forEach((group) => {
+    const children = Array.from(
+      group.querySelectorAll<HTMLElement>('[data-assemble-item]'),
+    );
+    if (!children.length) return;
+
+    gsap.fromTo(
+      children,
+      { scale: 0.35, opacity: 0, rotate: -12 },
+      {
+        scale: 1,
+        opacity: 1,
+        rotate: 0,
+        duration: 1.2,
+        ease: EASE,
+        stagger: 0.13,
+        transformOrigin: '50% 50%',
+        scrollTrigger: { trigger: group, start: 'top 80%', once: true },
+      },
+    );
+  });
+}
+
+/**
+ * Convergencia lateral: el elemento entra desde su lado y se asienta.
+ * Uso: data-converge="left" | "right".
+ *
+ * Las dos program cards son una pareja —"5 a 6 figuras" y "6 a 7"—,
+ * así que entran desde bordes opuestos y se encuentran en el centro.
+ * Es scrubbed, no una vez: el encuentro lo controla el usuario.
+ */
+function initConverge() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-converge]');
+
+  targets.forEach((el) => {
+    const dir = el.dataset.converge === 'right' ? 1 : -1;
+    gsap.fromTo(
+      el,
+      { xPercent: 14 * dir, opacity: 0.15 },
+      {
+        xPercent: 0,
+        opacity: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 92%',
+          end: 'top 52%',
+          scrub: true,
+        },
+      },
+    );
+  });
+}
+
+/**
+ * Entrada en escalera con giro: cada hijo llega con una inclinación
+ * distinta que se resuelve al asentarse. Uso: data-stairs="6".
+ *
+ * En las cuatro tarjetas de Resources evita el efecto "cuatro cajas
+ * idénticas apareciendo a la vez": llegan como una baraja que se
+ * ordena.
+ */
+function initStairs() {
+  const groups = document.querySelectorAll<HTMLElement>('[data-stairs]');
+
+  groups.forEach((group) => {
+    const tilt = Number.parseFloat(group.dataset.stairs ?? '5') || 5;
+    const children = Array.from(group.children) as HTMLElement[];
+
+    children.forEach((child, i) => {
+      gsap.fromTo(
+        child,
+        {
+          y: 90 + i * 22,
+          rotate: i % 2 === 0 ? -tilt : tilt,
+          opacity: 0,
+        },
+        {
+          y: 0,
+          rotate: 0,
+          opacity: 1,
+          duration: 1.2,
+          ease: EASE,
+          delay: i * 0.09,
+          transformOrigin: '50% 100%',
+          scrollTrigger: { trigger: group, start: 'top 85%', once: true },
+        },
+      );
+    });
+  });
+}
+
+/**
+ * Foco por cercanía al centro: el elemento recupera su color cuando
+ * pasa por el medio de la pantalla y vuelve a apagarse al alejarse.
+ *
+ * Los logos de prensa nacen en escala de grises al 72% —así está en
+ * el diseño— y esto los enciende de uno en uno según cruzan el
+ * centro. Es literalmente algo que aparece y desaparece mientras
+ * bajas, y usa el estado que el archivo ya definía para el hover.
+ */
+function initSpotlight() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-spotlight]');
+
+  targets.forEach((el) => {
+    const media = el.querySelector<HTMLElement>('img') ?? el;
+
+    gsap.fromTo(
+      media,
+      { filter: 'grayscale(1)', opacity: 0.72 },
+      {
+        filter: 'grayscale(0)',
+        opacity: 1,
+        ease: 'none',
+        // `yoyo` sobre el propio recorrido: se enciende al subir hacia
+        // el centro y se apaga al pasarlo, sin escribir dos tweens.
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 72%',
+          end: 'top 38%',
+          scrub: true,
+        },
+      },
+    );
+
+    gsap.to(media, {
+      filter: 'grayscale(1)',
+      opacity: 0.72,
+      ease: 'none',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 34%',
+        end: 'top 2%',
+        scrub: true,
+      },
+    });
+  });
+}
+
+/**
+ * Realce secuencial: cada hijo se enciende al cruzar su umbral y se
+ * atenúa cuando le toca al siguiente.
+ *
+ * Las cuatro cifras de la banda de datos se leen así de una en una,
+ * que es como se cuentan en voz alta. Sin esto, las cuatro compiten
+ * por la misma mirada.
+ */
+function initRelay() {
+  const groups = document.querySelectorAll<HTMLElement>('[data-relay]');
+
+  groups.forEach((group) => {
+    const children = Array.from(group.children) as HTMLElement[];
+
+    children.forEach((child) => {
+      gsap.fromTo(
+        child,
+        { opacity: 0.32, x: -18 },
+        {
+          opacity: 1,
+          x: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: child,
+            start: 'top 88%',
+            end: 'top 62%',
+            scrub: true,
+          },
+        },
+      );
+    });
+  });
+}
+
+/**
+ * Aparición con rebote. Uso: data-pop.
+ * Reservado a las piezas circulares —insignias y discos— porque un
+ * rebote sobre una forma redonda se lee como peso, y sobre un
+ * rectángulo como un error de sincronía.
+ */
+function initPop() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-pop]');
+
+  targets.forEach((el) => {
+    gsap.fromTo(
+      el,
+      { scale: 0, opacity: 0 },
+      {
+        scale: 1,
+        opacity: 1,
+        duration: 0.9,
+        ease: 'back.out(1.7)',
+        transformOrigin: '50% 50%',
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+      },
+    );
+  });
+}
+
+/**
+ * Las formas flotantes de fondo: cada una entra y sale en su propio
+ * tramo del documento, así que nunca coinciden todas en pantalla.
+ *
+ * El giro y el parallax los llevan `initSpin` e `initParallax` por
+ * los atributos que ya trae el componente; esto solo se ocupa del
+ * aparecer y desaparecer, que es lo que las hace sentirse vivas en
+ * vez de pegadas al fondo.
+ */
+function initFloaters() {
+  const targets = document.querySelectorAll<HTMLElement>('[data-floater]');
+
+  targets.forEach((el) => {
+    gsap.fromTo(
+      el,
+      { opacity: 0 },
+      {
+        opacity: 0.1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top bottom',
+          end: 'top 55%',
+          scrub: true,
+        },
+      },
+    );
+
+    gsap.to(el, {
+      opacity: 0,
+      ease: 'none',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: el,
+        start: 'bottom 45%',
+        end: 'bottom top',
+        scrub: true,
+      },
+    });
+  });
+}
+
+/** Hilo de progreso del scroll. `scaleX` para no provocar reflow. */
+function initProgress() {
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  if (!bar) return;
+
+  // `start: 0` + `end: 'max'` en vez de un elemento como trigger.
+  // Con `document.documentElement` de trigger el rango sale mal
+  // medido —su caja ya es el documento entero— y la barra se queda
+  // clavada en el 100% desde el primer frame.
+  gsap.to(bar, {
+    scaleX: 1,
+    ease: 'none',
+    scrollTrigger: {
+      start: 0,
+      end: 'max',
+      scrub: 0.3,
+    },
+  });
+}
+
 /** Marca la barra de navegación una vez que salimos del hero. */
 function initNavState() {
   const nav = document.querySelector<HTMLElement>('[data-nav]');
@@ -635,9 +982,28 @@ export function initMotion() {
       initSpin();
       initClipReveal();
       initDepth();
+
+      // Firma de cada sección
+      initRadiate();
+      initAssemble();
+      initConverge();
+      initStairs();
+      initSpotlight();
+      initRelay();
+      initPop();
+      initFloaters();
+
       initCounters();
       initMagnetic();
       initVelocitySkew();
+      initProgress();
+
+      // Todo lo de arriba mide posiciones al crearse. Las fuentes web
+      // llegan después del primer pintado y cambian el alto de cada
+      // bloque, así que sin este refresco los triggers se quedan
+      // apuntando a coordenadas viejas y los efectos disparan donde
+      // no toca.
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
     },
   );
 

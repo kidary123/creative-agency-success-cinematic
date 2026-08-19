@@ -45,7 +45,11 @@ import { stats } from '@/data/site';
         </button>
       </figure>
 
-      <dl class="stats__figures" data-animate="stagger" data-stagger="0.09">
+      {/* `data-relay` en vez del stagger de antes: las cuatro cifras
+          se encienden de una en una según cruzan su umbral, que es
+          como se leen en voz alta. Con las cuatro a la vez compiten
+          por la misma mirada. */}
+      <dl class="stats__figures" data-relay>
         {
           stats.figures.map((f) => (
             <div class="stats__figure">
